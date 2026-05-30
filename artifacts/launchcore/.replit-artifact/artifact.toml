@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "LaunchCore Conversations"
+version = "1.0.0"
+id = "artifacts/launchcore"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25364
+
+[services.development]
+run = "pnpm --filter @workspace/launchcore run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/launchcore", "run", "build" ]
+publicDir = "artifacts/launchcore/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25364"
+BASE_PATH = "/"

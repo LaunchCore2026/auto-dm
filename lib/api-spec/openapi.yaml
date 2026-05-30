@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: LaunchCore Conversations API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: dashboard
+  - name: conversations
+  - name: messages
+  - name: leads
+  - name: automation-flows
+  - name: qualification
+  - name: knowledge-base
+  - name: followup-sequences
+  - name: integrations
+  - name: ai-settings
+  - name: appointments
+  - name: chat-widget
+  - name: ai-engine
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,934 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # Dashboard
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-conversations:
+    get:
+      operationId: getRecentConversations
+      tags: [dashboard]
+      summary: Get recent conversations for dashboard
+      responses:
+        "200":
+          description: Recent conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+
+  /dashboard/lead-score-breakdown:
+    get:
+      operationId: getLeadScoreBreakdown
+      tags: [dashboard]
+      summary: Get lead score breakdown counts
+      responses:
+        "200":
+          description: Lead score breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadScoreBreakdown"
+
+  # Conversations
+  /conversations:
+    get:
+      operationId: listConversations
+      tags: [conversations]
+      summary: List all conversations
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Conversation"
+    post:
+      operationId: createConversation
+      tags: [conversations]
+      summary: Create a conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}:
+    get:
+      operationId: getConversation
+      tags: [conversations]
+      summary: Get a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+    patch:
+      operationId: updateConversation
+      tags: [conversations]
+      summary: Update a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConversationUpdate"
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}/messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List messages for a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Message"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a message in a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MessageInput"
+      responses:
+        "201":
+          description: Sent message
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Message"
+
+  /conversations/{id}/ai-reply:
+    post:
+      operationId: generateAiReply
+      tags: [ai-engine]
+      summary: Generate AI reply for a conversation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: AI reply suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiReplyResult"
+
+  /conversations/{id}/qualify:
+    post:
+      operationId: markConversationQualified
+      tags: [conversations]
+      summary: Mark a conversation/lead as qualified
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  /conversations/{id}/book:
+    post:
+      operationId: markConversationBooked
+      tags: [conversations]
+      summary: Mark a lead as booked
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated conversation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Conversation"
+
+  # Leads
+  /leads:
+    get:
+      operationId: listLeads
+      tags: [leads]
+      summary: List all leads
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: sentiment
+          in: query
+          schema:
+            type: string
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of leads
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lead"
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Create a lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadInput"
+      responses:
+        "201":
+          description: Created lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}:
+    get:
+      operationId: getLead
+      tags: [leads]
+      summary: Get a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    patch:
+      operationId: updateLead
+      tags: [leads]
+      summary: Update a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadUpdate"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+    delete:
+      operationId: deleteLead
+      tags: [leads]
+      summary: Delete a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /leads/{id}/score:
+    patch:
+      operationId: updateLeadScore
+      tags: [leads]
+      summary: Update lead score
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeadScoreUpdate"
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/{id}/book:
+    post:
+      operationId: markLeadBooked
+      tags: [leads]
+      summary: Mark lead as booked
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated lead
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  # Automation Flows
+  /automation-flows:
+    get:
+      operationId: listAutomationFlows
+      tags: [automation-flows]
+      summary: List automation flows
+      responses:
+        "200":
+          description: Flows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AutomationFlow"
+    post:
+      operationId: createAutomationFlow
+      tags: [automation-flows]
+      summary: Create automation flow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationFlowInput"
+      responses:
+        "201":
+          description: Created flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationFlow"
+
+  /automation-flows/{id}:
+    get:
+      operationId: getAutomationFlow
+      tags: [automation-flows]
+      summary: Get automation flow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationFlow"
+    patch:
+      operationId: updateAutomationFlow
+      tags: [automation-flows]
+      summary: Update automation flow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AutomationFlowUpdate"
+      responses:
+        "200":
+          description: Updated flow
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AutomationFlow"
+    delete:
+      operationId: deleteAutomationFlow
+      tags: [automation-flows]
+      summary: Delete automation flow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /automation-flows/{id}/test:
+    post:
+      operationId: testAutomationFlow
+      tags: [automation-flows]
+      summary: Test an automation flow
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlowTestResult"
+
+  # AI Qualification Questions
+  /qualification-questions:
+    get:
+      operationId: listQualificationQuestions
+      tags: [qualification]
+      summary: List qualification questions
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QualificationQuestion"
+    post:
+      operationId: createQualificationQuestion
+      tags: [qualification]
+      summary: Create qualification question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QualificationQuestionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QualificationQuestion"
+
+  /qualification-questions/{id}:
+    patch:
+      operationId: updateQualificationQuestion
+      tags: [qualification]
+      summary: Update qualification question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QualificationQuestionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QualificationQuestion"
+    delete:
+      operationId: deleteQualificationQuestion
+      tags: [qualification]
+      summary: Delete qualification question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Knowledge Base
+  /knowledge-base:
+    get:
+      operationId: listKnowledgeBaseItems
+      tags: [knowledge-base]
+      summary: List knowledge base items
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: active
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/KnowledgeBaseItem"
+    post:
+      operationId: createKnowledgeBaseItem
+      tags: [knowledge-base]
+      summary: Create knowledge base item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeBaseItemInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeBaseItem"
+
+  /knowledge-base/{id}:
+    get:
+      operationId: getKnowledgeBaseItem
+      tags: [knowledge-base]
+      summary: Get knowledge base item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Item
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeBaseItem"
+    patch:
+      operationId: updateKnowledgeBaseItem
+      tags: [knowledge-base]
+      summary: Update knowledge base item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KnowledgeBaseItemUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KnowledgeBaseItem"
+    delete:
+      operationId: deleteKnowledgeBaseItem
+      tags: [knowledge-base]
+      summary: Delete knowledge base item
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # Follow-Up Sequences
+  /followup-sequences:
+    get:
+      operationId: listFollowupSequences
+      tags: [followup-sequences]
+      summary: List follow-up sequences
+      responses:
+        "200":
+          description: Sequences
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FollowupSequence"
+    post:
+      operationId: createFollowupSequence
+      tags: [followup-sequences]
+      summary: Create follow-up sequence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowupSequenceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowupSequence"
+
+  /followup-sequences/{id}:
+    get:
+      operationId: getFollowupSequence
+      tags: [followup-sequences]
+      summary: Get follow-up sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Sequence
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowupSequence"
+    patch:
+      operationId: updateFollowupSequence
+      tags: [followup-sequences]
+      summary: Update follow-up sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FollowupSequenceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FollowupSequence"
+    delete:
+      operationId: deleteFollowupSequence
+      tags: [followup-sequences]
+      summary: Delete follow-up sequence
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /followup-sequences/{id}/start:
+    post:
+      operationId: startFollowupSequence
+      tags: [followup-sequences]
+      summary: Start follow-up sequence for a lead
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StartSequenceInput"
+      responses:
+        "200":
+          description: Sequence started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # Integrations
+  /integrations:
+    get:
+      operationId: listIntegrations
+      tags: [integrations]
+      summary: List channel integrations
+      responses:
+        "200":
+          description: Integrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Integration"
+
+  /integrations/{id}:
+    patch:
+      operationId: updateIntegration
+      tags: [integrations]
+      summary: Update integration settings
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntegrationUpdate"
+      responses:
+        "200":
+          description: Updated integration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Integration"
+
+  # AI Settings
+  /ai-settings:
+    get:
+      operationId: getAiSettings
+      tags: [ai-settings]
+      summary: Get AI assistant settings
+      responses:
+        "200":
+          description: AI settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSettings"
+    patch:
+      operationId: updateAiSettings
+      tags: [ai-settings]
+      summary: Update AI assistant settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiSettings"
+
+  # Appointments
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List appointments
+      responses:
+        "200":
+          description: Appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Create appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated appointment
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  # Chat Widget
+  /chat-widget/message:
+    post:
+      operationId: widgetSendMessage
+      tags: [chat-widget]
+      summary: Receive a message from the chat widget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WidgetMessageInput"
+      responses:
+        "200":
+          description: AI reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WidgetMessageResult"
+
+  /chat-widget/script:
+    get:
+      operationId: getChatWidgetScript
+      tags: [chat-widget]
+      summary: Get the embeddable widget script info
+      responses:
+        "200":
+          description: Script info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WidgetScriptInfo"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +970,672 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    DashboardStats:
+      type: object
+      properties:
+        totalConversations:
+          type: integer
+        newLeads:
+          type: integer
+        hotLeads:
+          type: integer
+        bookedAppointments:
+          type: integer
+        followupsPending:
+          type: integer
+        aiHandledConversations:
+          type: integer
+      required: [totalConversations, newLeads, hotLeads, bookedAppointments, followupsPending, aiHandledConversations]
+
+    LeadScoreBreakdown:
+      type: object
+      properties:
+        hot:
+          type: integer
+        warm:
+          type: integer
+        cold:
+          type: integer
+      required: [hot, warm, cold]
+
+    Conversation:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: ["integer", "null"]
+        channel:
+          type: string
+        status:
+          type: string
+        sentiment:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+        isQualified:
+          type: boolean
+        isBooked:
+          type: boolean
+        aiHandled:
+          type: boolean
+        lastMessageAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        lead:
+          $ref: "#/components/schemas/Lead"
+      required: [id, channel, status, isQualified, isBooked, aiHandled, createdAt]
+
+    ConversationInput:
+      type: object
+      properties:
+        leadId:
+          type: ["integer", "null"]
+        channel:
+          type: string
+        status:
+          type: string
+        sentiment:
+          type: ["string", "null"]
+        tags:
+          type: ["string", "null"]
+      required: [channel]
+
+    ConversationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        sentiment:
+          type: string
+        tags:
+          type: string
+        isQualified:
+          type: boolean
+        isBooked:
+          type: boolean
+        aiHandled:
+          type: boolean
+
+    Message:
+      type: object
+      properties:
+        id:
+          type: integer
+        conversationId:
+          type: integer
+        sender:
+          type: string
+        content:
+          type: string
+        isAi:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, conversationId, sender, content, isAi, createdAt]
+
+    MessageInput:
+      type: object
+      properties:
+        sender:
+          type: string
+        content:
+          type: string
+        isAi:
+          type: boolean
+      required: [sender, content]
+
+    AiReplyResult:
+      type: object
+      properties:
+        reply:
+          type: string
+        intent:
+          type: string
+        sentiment:
+          type: string
+        suggestedAction:
+          type: string
+        leadScoreDelta:
+          type: integer
+      required: [reply, intent, sentiment, suggestedAction, leadScoreDelta]
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        channel:
+          type: ["string", "null"]
+        source:
+          type: ["string", "null"]
+        businessType:
+          type: ["string", "null"]
+        interestedService:
+          type: ["string", "null"]
+        budget:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        leadScore:
+          type: integer
+        sentiment:
+          type: ["string", "null"]
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+        lastInteractionAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, leadScore, status, createdAt]
+
+    LeadInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        channel:
+          type: string
+        source:
+          type: string
+        businessType:
+          type: ["string", "null"]
+        interestedService:
+          type: ["string", "null"]
+        budget:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        leadScore:
+          type: integer
+        sentiment:
+          type: string
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+      required: [name]
+
+    LeadUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        channel:
+          type: string
+        source:
+          type: string
+        businessType:
+          type: ["string", "null"]
+        interestedService:
+          type: ["string", "null"]
+        budget:
+          type: ["string", "null"]
+        timeline:
+          type: ["string", "null"]
+        leadScore:
+          type: integer
+        sentiment:
+          type: string
+        status:
+          type: string
+        notes:
+          type: ["string", "null"]
+
+    LeadScoreUpdate:
+      type: object
+      properties:
+        leadScore:
+          type: integer
+      required: [leadScore]
+
+    AutomationFlow:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        trigger:
+          type: string
+        triggerCondition:
+          type: ["string", "null"]
+        condition:
+          type: ["string", "null"]
+        action:
+          type: string
+        actionPayload:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, name, trigger, action, isActive, createdAt]
+
+    AutomationFlowInput:
+      type: object
+      properties:
+        name:
+          type: string
+        trigger:
+          type: string
+        triggerCondition:
+          type: ["string", "null"]
+        condition:
+          type: ["string", "null"]
+        action:
+          type: string
+        actionPayload:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+      required: [name, trigger, action]
+
+    AutomationFlowUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        trigger:
+          type: string
+        triggerCondition:
+          type: ["string", "null"]
+        condition:
+          type: ["string", "null"]
+        action:
+          type: string
+        actionPayload:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+
+    FlowTestResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+      required: [success, message, steps]
+
+    QualificationQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        fieldType:
+          type: string
+        fieldKey:
+          type: string
+        options:
+          type: ["string", "null"]
+        isRequired:
+          type: boolean
+        order:
+          type: integer
+        isActive:
+          type: boolean
+      required: [id, question, fieldType, fieldKey, isRequired, order, isActive]
+
+    QualificationQuestionInput:
+      type: object
+      properties:
+        question:
+          type: string
+        fieldType:
+          type: string
+        fieldKey:
+          type: string
+        options:
+          type: ["string", "null"]
+        isRequired:
+          type: boolean
+        order:
+          type: integer
+        isActive:
+          type: boolean
+      required: [question, fieldType, fieldKey]
+
+    QualificationQuestionUpdate:
+      type: object
+      properties:
+        question:
+          type: string
+        fieldType:
+          type: string
+        fieldKey:
+          type: string
+        options:
+          type: ["string", "null"]
+        isRequired:
+          type: boolean
+        order:
+          type: integer
+        isActive:
+          type: boolean
+
+    KnowledgeBaseItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        category:
+          type: string
+        content:
+          type: string
+        sourceType:
+          type: string
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, title, category, content, sourceType, isActive, createdAt]
+
+    KnowledgeBaseItemInput:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        content:
+          type: string
+        sourceType:
+          type: string
+        isActive:
+          type: boolean
+      required: [title, category, content, sourceType]
+
+    KnowledgeBaseItemUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        content:
+          type: string
+        sourceType:
+          type: string
+        isActive:
+          type: boolean
+
+    FollowupSequence:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        triggerCondition:
+          type: string
+        isActive:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowupStep"
+        createdAt:
+          type: string
+      required: [id, name, triggerCondition, isActive, createdAt]
+
+    FollowupStep:
+      type: object
+      properties:
+        id:
+          type: integer
+        sequenceId:
+          type: integer
+        stepOrder:
+          type: integer
+        delayDays:
+          type: integer
+        messageContent:
+          type: string
+        isAiPersonalized:
+          type: boolean
+      required: [id, sequenceId, stepOrder, delayDays, messageContent, isAiPersonalized]
+
+    FollowupSequenceInput:
+      type: object
+      properties:
+        name:
+          type: string
+        triggerCondition:
+          type: string
+        isActive:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowupStepInput"
+      required: [name, triggerCondition]
+
+    FollowupStepInput:
+      type: object
+      properties:
+        stepOrder:
+          type: integer
+        delayDays:
+          type: integer
+        messageContent:
+          type: string
+        isAiPersonalized:
+          type: boolean
+      required: [stepOrder, delayDays, messageContent]
+
+    FollowupSequenceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        triggerCondition:
+          type: string
+        isActive:
+          type: boolean
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/FollowupStepInput"
+
+    StartSequenceInput:
+      type: object
+      properties:
+        leadId:
+          type: integer
+      required: [leadId]
+
+    Integration:
+      type: object
+      properties:
+        id:
+          type: integer
+        channel:
+          type: string
+        displayName:
+          type: string
+        status:
+          type: string
+        credentials:
+          type: ["string", "null"]
+        webhookUrl:
+          type: ["string", "null"]
+        comingSoon:
+          type: boolean
+      required: [id, channel, displayName, status, comingSoon]
+
+    IntegrationUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+        credentials:
+          type: ["string", "null"]
+        webhookUrl:
+          type: ["string", "null"]
+
+    AiSettings:
+      type: object
+      properties:
+        id:
+          type: integer
+        botName:
+          type: string
+        toneOfVoice:
+          type: string
+        businessDescription:
+          type: string
+        servicesOffered:
+          type: string
+        faqKnowledgeBase:
+          type: ["string", "null"]
+        bookingLink:
+          type: ["string", "null"]
+        fallbackMessage:
+          type: string
+        humanHandoffRules:
+          type: ["string", "null"]
+        updatedAt:
+          type: string
+      required: [id, botName, toneOfVoice, businessDescription, servicesOffered, fallbackMessage, updatedAt]
+
+    AiSettingsUpdate:
+      type: object
+      properties:
+        botName:
+          type: string
+        toneOfVoice:
+          type: string
+        businessDescription:
+          type: string
+        servicesOffered:
+          type: string
+        faqKnowledgeBase:
+          type: ["string", "null"]
+        bookingLink:
+          type: ["string", "null"]
+        fallbackMessage:
+          type: string
+        humanHandoffRules:
+          type: ["string", "null"]
+
+    Appointment:
+      type: object
+      properties:
+        id:
+          type: integer
+        leadId:
+          type: integer
+        conversationId:
+          type: ["integer", "null"]
+        bookingLinkSent:
+          type: boolean
+        status:
+          type: string
+        scheduledAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        lead:
+          $ref: "#/components/schemas/Lead"
+      required: [id, leadId, bookingLinkSent, status, createdAt]
+
+    AppointmentInput:
+      type: object
+      properties:
+        leadId:
+          type: integer
+        conversationId:
+          type: ["integer", "null"]
+        bookingLinkSent:
+          type: boolean
+        status:
+          type: string
+        scheduledAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required: [leadId]
+
+    AppointmentUpdate:
+      type: object
+      properties:
+        bookingLinkSent:
+          type: boolean
+        status:
+          type: string
+        scheduledAt:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+
+    WidgetMessageInput:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        visitorName:
+          type: ["string", "null"]
+        visitorEmail:
+          type: ["string", "null"]
+        message:
+          type: string
+      required: [sessionId, message]
+
+    WidgetMessageResult:
+      type: object
+      properties:
+        reply:
+          type: string
+        sessionId:
+          type: string
+        conversationId:
+          type: integer
+      required: [reply, sessionId, conversationId]
+
+    WidgetScriptInfo:
+      type: object
+      properties:
+        scriptUrl:
+          type: string
+        embedCode:
+          type: string
+      required: [scriptUrl, embedCode]
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required: [success, message]

@@ -1,0 +1,255 @@
+Build a full-stack SaaS tool called “LaunchCore Conversations”.
+
+Goal:
+Create an AI-powered messaging automation platform similar to ManyChat, but more advanced. It should help businesses capture leads, qualify them with AI, book appointments, update CRM records, and automate follow-ups across multiple channels.
+
+Tech requirements:
+Use Laravel for the backend if possible. If Laravel is not ideal in Replit, use Node.js/Express with a clean modular structure, but make the app easy to later integrate into a Laravel/Filament SaaS dashboard.
+
+Use:
+- Backend API
+- Database
+- Frontend dashboard
+- Authentication
+- Role-ready structure for future SaaS tenants
+- Clean responsive UI
+- No placeholder-only app. Build working CRUD mechanisms.
+
+Core modules to build:
+
+1. Dashboard
+Create a main dashboard showing:
+- Total conversations
+- New leads
+- Hot leads
+- Booked appointments
+- Follow-ups pending
+- AI handled conversations
+- Recent conversations list
+- Lead status badges
+
+2. Conversations Inbox
+Create an inbox similar to a CRM chat inbox.
+Features:
+- Left sidebar with conversations
+- Main chat window
+- Contact profile panel
+- Conversation tags
+- Lead score
+- Sentiment badge: Hot, Warm, Cold, Angry, Support
+- Manual reply box
+- AI suggested reply button
+- Mark as qualified
+- Mark as booked
+- Assign status
+
+3. AI Lead Qualification Builder
+Create a flow builder where the business can define qualification questions:
+- Business type
+- Budget
+- Timeline
+- Service needed
+- Location
+- Urgency
+- Contact info
+- Custom questions
+
+The AI should use these questions to qualify leads and calculate a lead score.
+
+4. Automation Flow Builder
+Create a simple visual-ish flow builder with:
+- Trigger
+- Condition
+- Action
+
+Triggers:
+- New Instagram message
+- Website chat message
+- Keyword received
+- Form submitted
+- Lead inactive
+- Appointment booked
+
+Conditions:
+- Message contains keyword
+- Lead score above X
+- Service interest equals X
+- No reply after X days
+- Sentiment equals X
+
+Actions:
+- Send message
+- Ask qualification question
+- Update CRM field
+- Create opportunity
+- Send booking link
+- Start follow-up sequence
+- Notify admin
+
+5. AI Assistant Settings
+Create a page where the admin can configure:
+- Bot name
+- Tone of voice
+- Business description
+- Services offered
+- FAQ knowledge base
+- Booking link
+- Fallback message
+- Human handoff rules
+
+6. Knowledge Base
+Create CRUD for knowledge base items:
+- Title
+- Category
+- Content
+- Source type: Website, FAQ, PDF, Manual
+- Active/inactive
+
+The AI assistant should use this knowledge base to answer questions.
+
+7. Follow-Up Sequences
+Create a sequence builder:
+- Sequence name
+- Trigger condition
+- Steps with delay
+- Message content
+- AI-personalized message option
+
+Example:
+Day 1: Friendly follow-up
+Day 3: Send case study
+Day 7: Ask if they still need help
+Day 14: Close-the-loop message
+
+8. CRM Lead Records
+Create a lead database with:
+- Name
+- Email
+- Phone
+- Channel
+- Source
+- Business type
+- Interested service
+- Budget
+- Timeline
+- Lead score
+- Sentiment
+- Status
+- Notes
+- Last interaction date
+
+9. Appointment Booking Logic
+Create appointment booking functionality:
+- Save booking link in settings
+- Detect when lead is qualified
+- Send booking link
+- Mark lead as “Booking Sent”
+- Allow admin to mark as “Booked”
+- Show booked appointments on dashboard
+
+10. Channel Integrations Page
+Create integration settings UI for:
+- Instagram
+- Facebook Messenger
+- WhatsApp
+- SMS
+- Website Chat
+- Email
+
+For now, use mock connection states:
+- Connected
+- Not connected
+- Coming soon
+
+But structure the backend so real API credentials can be stored later.
+
+11. Website Chat Widget
+Create an embeddable website chat widget.
+It should:
+- Open as a chat bubble
+- Send messages to backend
+- Create/update lead records
+- Show AI-style replies
+- Store full conversation history
+
+Generate a script snippet like:
+<script src=".../launchcore-chat-widget.js"></script>
+
+12. AI Reply Engine
+Create a backend service that simulates AI responses for now.
+It should:
+- Read the lead message
+- Match knowledge base content
+- Ask missing qualification questions
+- Detect intent
+- Detect sentiment
+- Suggest next action
+- Update lead score
+
+Make it easy to replace later with OpenAI API.
+
+13. Database
+Create proper database models/tables for:
+- users
+- conversations
+- messages
+- leads
+- automation_flows
+- flow_steps
+- qualification_questions
+- knowledge_base_items
+- followup_sequences
+- followup_steps
+- integrations
+- ai_settings
+- appointments
+
+14. API Endpoints
+Create REST API routes for all CRUD modules.
+Also create endpoints for:
+- receiving chat widget messages
+- generating AI reply
+- updating lead score
+- starting follow-up sequence
+- marking lead as booked
+- testing automation flow
+
+15. UI Style
+Use a clean modern SaaS dashboard style:
+- Sidebar navigation
+- Top header
+- Cards
+- Tables
+- Badges
+- Chat interface
+- Mobile responsive
+- Purple/blue modern brand style
+- Similar quality to a polished SaaS admin panel
+
+Navigation items:
+- Dashboard
+- Inbox
+- Leads
+- AI Qualification
+- Automations
+- Follow-Up Sequences
+- Knowledge Base
+- Website Chat Widget
+- Integrations
+- AI Settings
+
+Important:
+Do not build only static pages.
+The frontend must connect to backend data.
+CRUD must work.
+Use seed/demo data so I can test immediately.
+Keep the code organized and documented.
+Add comments explaining where real Instagram, WhatsApp, Facebook, SMS, and OpenAI APIs would be connected later.
+
+Output needed:
+- Build the complete app.
+- Include setup instructions.
+- Include database migration/seed instructions.
+- Include test login credentials.
+- Include explanation of the folder structure.
+- Include next steps to integrate this into my existing LaunchCore Laravel/Filament SaaS.
